@@ -93,6 +93,19 @@ describe('react-native-geolocation', () => {
     );
   });
 
+  it('keeps a later watcher when an earlier ID is released', () => {
+    const first = Geolocation.watchPosition(() => {});
+    const second = Geolocation.watchPosition(() => {});
+    Geolocation.clearWatch(first);
+
+    const third = Geolocation.watchPosition(() => {});
+    expect(third).not.toBe(second);
+    Geolocation.clearWatch(second);
+    expect(NativeModules.RNCGeolocation.stopObserving).not.toHaveBeenCalled();
+    Geolocation.clearWatch(third);
+    expect(NativeModules.RNCGeolocation.stopObserving).toHaveBeenCalledTimes(1);
+  });
+
   it('should not fail if the watchID one wants to clear does not exist', () => {
     Geolocation.watchPosition(
       () => {},
