@@ -99,7 +99,10 @@ export function watchPosition(
     RNCGeolocation.startObserving(options);
     updatesEnabled = true;
   }
-  const watchID = Object.keys(subscriptions).length + 1000;
+  let watchID = 1000;
+  while (subscriptions[watchID]) {
+    watchID++;
+  }
   subscriptions[watchID] = [
     GeolocationEventEmitter.addListener('geolocationDidChange', success),
     error
